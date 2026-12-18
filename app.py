@@ -1,7 +1,7 @@
 import os
 import sqlite3
 import time
-from flask import Flask, render_template_string
+from flask import Flask, request, redirect, render_template_string
 
 app = Flask(__name__)
 
@@ -12,6 +12,10 @@ HTML = """
 <body style="font-family:sans-serif; max-width:520px; margin:40px auto;">
   <h2>De 03 - Quan ly User</h2>
   <p>Sinh vien: <b>Bui Quang Hieu - DH52300181</b> | DB: <b>{{ db_type }}</b></p>
+  <form method="post" action="/add" style="margin-bottom:16px;">
+    <input name="name" placeholder="Nhap ten user..." required>
+    <button type="submit">Them user</button>
+  </form>
   <ul>
     {% for u in users %}
       <li>#{{ u[0] }} - {{ u[1] }}</li>
@@ -56,7 +60,7 @@ def init_db():
             time.sleep(2)
 
 @app.route("/")
-def     index():
+def index():
     init_db()
     conn = get_conn()
     cur = conn.cursor()
@@ -65,6 +69,22 @@ def     index():
     cur.close()
     conn.close()
     return render_template_string(HTML, users=users, db_type="MySQL" if is_mysql() else "SQLite")
+
+@app.route("/add", methods=["POST"])
+def add_user():
+    name = request.form.get("name", "").strip()
+    if name:
+        init_db()
+        conn = get_conn()
+        cur = conn.cursor()
+        if is_mysql():
+            cur.execute("INSERT INTO `user` (name) VALUES (%s)", (name,))
+        else:
+            cur.execute("INSERT INTO `user` (name) VALUES (?)", (name,))
+            conn.commit()
+        cur.close()
+        conn.close()
+    return redirect("/")
 
 if __name__ == "__main__":
     init_db()
