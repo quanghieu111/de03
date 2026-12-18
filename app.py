@@ -11,7 +11,7 @@ HTML = """
 <head><meta charset="utf-8"><title>De 03 - Bui Quang Hieu</title></head>
 <body style="font-family:sans-serif; max-width:520px; margin:40px auto;">
   <h2>De 03 - Quan ly User</h2>
-  <p>Sinh vien: <b>Bui Quang Hieu - DH52300181</b> | DB: <b>{{ db_type }}</b></p>
+<p>Sinh vien: <b>Bui Quang Hieu - DH52300181 - Ca 2</b> | DB: <b>{{ db_type }}</b></p>
   <form method="post" action="/add" style="margin-bottom:16px;">
     <input name="name" placeholder="Nhap ten user..." required>
     <button type="submit">Them user</button>
