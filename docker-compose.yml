@@ -1,0 +1,35 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: de03-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: "de03db"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p123456"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    image: quanghieu111/de03:latest
+    build: .
+    container_name: de03-web
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_USER: "root"
+      DB_PASSWORD: "123456"
+      DB_NAME: "de03db"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
